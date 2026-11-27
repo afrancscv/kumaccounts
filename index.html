@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kum Homi Centre · Staff Accounts</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pw-row { display: flex; gap: .5rem; }
+    .pw-row input { font-family: ui-monospace, Consolas, monospace; }
+    .handoff { background: var(--blue-l); border-radius: 12px; padding: 1rem; margin-top: 1rem; }
+    .handoff code { background: #fff; font-size: 1rem; }
+    .handoff p { margin: .3rem 0; }
+    td .link { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">KH</div>
+      <div>
+        <div class="brand-name">Kum Homi Centre</div>
+        <div class="brand-sub">Staff Accounts</div>
+      </div>
+    </div>
+    <div id="who" class="who hidden" style="margin-left:auto">
+      <span id="who-name"></span>
+      <button id="logout" class="btn ghost small">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="screen-loading" class="screen center"><div class="spinner"></div></section>
+
+    <section id="screen-login" class="screen center hidden">
+      <form id="login-form" class="card auth">
+        <h1>Admin sign in</h1>
+        <p class="muted">Only admin accounts can manage staff accounts.</p>
+        <label>Employee ID<input id="login-eid" autocomplete="username" required></label>
+        <label>Password<input id="login-pw" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <p id="login-err" class="err"></p>
+      </form>
+    </section>
+
+    <section id="screen-mfa" class="screen center hidden">
+      <form id="mfa-form" class="card auth">
+        <h1>Two-step verification</h1>
+        <div id="mfa-enroll" class="hidden">
+          <p class="muted">First time here: scan this with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.</p>
+          <div class="qr"><img id="mfa-qr" alt="Authenticator QR code"></div>
+          <p class="small muted">Can't scan? Enter this key: <code id="mfa-secret"></code></p>
+        </div>
+        <p class="muted">Enter the 6-digit code from your authenticator app.</p>
+        <label>Code<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+        <button class="btn primary block" type="submit">Verify</button>
+        <p id="mfa-err" class="err"></p>
+        <button type="button" class="btn ghost block js-logout">Use a different account</button>
+      </form>
+    </section>
+
+    <section id="screen-pw" class="screen center hidden">
+      <form id="pw-form" class="card auth">
+        <h1>Set your own password</h1>
+        <p class="muted">You're using a temporary password. Choose a new one (at least 10 characters).</p>
+        <label>New password<input id="pw-1" type="password" minlength="10" autocomplete="new-password" required></label>
+        <label>Repeat it<input id="pw-2" type="password" minlength="10" autocomplete="new-password" required></label>
+        <button class="btn primary block" type="submit">Save password</button>
+        <p id="pw-err" class="err"></p>
+      </form>
+    </section>
+
+    <section id="screen-denied" class="screen center hidden">
+      <div class="card auth">
+        <h1>Admins only</h1>
+        <p class="muted">This page is for admin accounts. Salespeople use the Sales Log site.</p>
+        <button class="btn primary block js-logout">Sign out</button>
+      </div>
+    </section>
+
+    <section id="view-app" class="view hidden">
+      <div class="grid g2 cards">
+        <form id="new-form" class="card">
+          <h2>Create an account</h2>
+          <div class="grid g2">
+            <label>Employee ID<input id="n-eid" required maxlength="24" pattern="[A-Za-z0-9\-]{4,24}" placeholder="e.g. KH-BAG-0012"></label>
+            <label>Full name<input id="n-name" required maxlength="80"></label>
+            <label>Role
+              <select id="n-role">
+                <option value="staff">Staff (salesperson)</option>
+                <option value="admin">Admin / manager</option>
+              </select>
+            </label>
+            <label id="n-branch-wrap">Branch<select id="n-branch"></select></label>
+          </div>
+          <label>Temporary password
+            <div class="pw-row"><input id="n-pw" required minlength="10" autocomplete="off"><button type="button" id="n-gen" class="btn ghost small">New</button></div>
+          </label>
+          <p class="small muted">They'll set their own password and scan a QR code the first time they sign in.</p>
+          <button class="btn primary" type="submit">Create account</button>
+          <p id="n-err" class="err"></p>
+          <div id="n-done" class="handoff hidden"></div>
+        </form>
+
+        <div class="card">
+          <h2>How accounts work</h2>
+          <p class="small">One account works on the <b>Sales Log</b>, the <b>staff portal</b> and the <b>attendance</b> sites.</p>
+          <ul class="small">
+            <li><b>Staff</b> log sales for their own branch only.</li>
+            <li><b>Admins</b> see every branch, the dashboard, and who logged each sale. They also manage accounts here.</li>
+            <li><b>Edit</b> changes a person's name, role or branch, e.g. when someone moves to another branch.</li>
+            <li><b>Reset password</b> gives a new temporary password and clears their authenticator, so they can set it up again on a new phone.</li>
+            <li><b>Deactivate</b> blocks sign-in right away. Their past sales stay on record.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Accounts</h2>
+          <div class="inline-form">
+            <input id="f-q" placeholder="Search name or ID">
+            <select id="f-branch"><option value="">All branches</option></select>
+            <select id="f-active"><option value="">Active + inactive</option><option value="1" selected>Active only</option><option value="0">Inactive only</option></select>
+          </div>
+        </div>
+        <div id="list" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="reset-dlg">
+    <form method="dialog" class="dlg">
+      <h2>Reset password</h2>
+      <p class="muted" id="reset-who"></p>
+      <label>New temporary password
+        <div class="pw-row"><input id="reset-pw" minlength="10" required autocomplete="off"><button type="button" id="reset-gen" class="btn ghost small">New</button></div>
+      </label>
+      <p class="small muted">This also signs them out everywhere and removes their authenticator.</p>
+      <div class="actions">
+        <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+        <button value="ok" class="btn primary">Reset</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dlg">
+    <form method="dialog" class="dlg">
+      <h2>Edit account</h2>
+      <p class="muted">Employee ID: <code id="edit-eid"></code></p>
+      <label>Full name<input id="edit-name" maxlength="80" required></label>
+      <label>Role
+        <select id="edit-role">
+          <option value="staff">Staff (salesperson)</option>
+          <option value="admin">Admin / manager</option>
+        </select>
+      </label>
+      <label id="edit-branch-wrap">Branch<select id="edit-branch"></select></label>
+      <p class="small muted">Moving someone to another branch doesn't change their past sales. Those stay under the branch where they were logged.</p>
+      <div class="actions">
+        <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+        <button value="ok" class="btn primary">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
